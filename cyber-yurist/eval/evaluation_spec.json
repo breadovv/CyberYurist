@@ -1,0 +1,13 @@
+{
+  "status": "draft",
+  "scenarios": {"total": 50, "development": 20, "held_out": 30},
+  "baselines": ["B0 manual/BM25", "B1 model without retrieval", "B2 BM25", "B3 dense", "B4 hybrid"],
+  "targets": {
+    "recall_at_5": 0.85,
+    "citation_metadata_validity": 1.0,
+    "claim_support": 0.95,
+    "citation_coverage": 0.95,
+    "latency_p95_seconds": 60
+  },
+  "frozen_on": null
+}

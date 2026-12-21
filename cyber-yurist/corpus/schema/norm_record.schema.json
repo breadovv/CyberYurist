@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NormRecord",
+  "type": "object",
+  "required": ["act_id", "title", "number", "structure", "text", "language", "revision", "effective_from", "source_url", "locator", "corpus_version"],
+  "properties": {
+    "act_id": {"type": "string"},
+    "title": {"type": "string"},
+    "number": {"type": "string"},
+    "structure": {"type": "object", "properties": {"section": {"type": "string"}, "chapter": {"type": "string"}, "article": {"type": "string"}, "paragraph": {"type": "string"}, "subparagraph": {"type": "string"}}},
+    "text": {"type": "string"},
+    "language": {"enum": ["ru", "kk"]},
+    "revision": {"type": "string"},
+    "effective_from": {"type": "string", "format": "date"},
+    "effective_to": {"type": ["string", "null"], "format": "date"},
+    "commencement_conditions": {"type": ["string", "null"]},
+    "source_url": {"type": "string"},
+    "locator": {"type": "string"},
+    "corpus_version": {"type": "integer"},
+    "ingested_at": {"type": "string", "format": "date-time"}
+  }
+}

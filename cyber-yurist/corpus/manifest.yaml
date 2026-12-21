@@ -1,0 +1,15 @@
+# Initial corpus candidates. Status must be verified against official sources before use.
+version: 0
+acts:
+  - id: digital-code-2026
+    title: Digital Code of the Republic of Kazakhstan
+    number: "255-VIII ZRK"
+    source_url: https://old.adilet.zan.kz/rus/docs/K2600000255
+    verified_on: null
+    status: to-verify
+  - id: law-personal-data
+    title: Law on Personal Data and Its Protection
+    number: "94-V"
+    source_url: null
+    verified_on: null
+    status: to-verify
