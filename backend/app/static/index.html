@@ -1,72 +1,537 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CyberYurist — прототип</title>
+<title>CyberYurist — поиск по законодательству РК</title>
 <style>
-  :root { --bg:#fff; --fg:#1d2433; --muted:#5d6678; --card:#f5f7fa; --line:#d8dde6; --accent:#1f5fd6; --warn:#a15c00; --warnbg:#fff3df; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#12151c; --fg:#e8ebf1; --muted:#9aa3b5; --card:#1b202b; --line:#2d3444; --accent:#6ea0ff; --warn:#ffc46b; --warnbg:#3a2c12; }
+  :root {
+    color-scheme: light;
+    --bg: #fbf8f1;
+    --surface: #ffffff;
+    --surface-2: #f4eee0;
+    --fg: #1f1b14;
+    --muted: #6c614d;
+    --line: #e5d8b8;
+    --accent: #a67c2e;
+    --accent-hover: #87621e;
+    --accent-soft: rgba(166, 124, 46, 0.13);
+    --gold-grad: linear-gradient(135deg, #d8b25e 0%, #a67c2e 55%, #845e1c 100%);
+    --btn-fg: #fffdf7;
+    --warn: #8c4a00;
+    --warn-bg: #fff5e2;
+    --warn-line: #ebd097;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(56, 41, 14, 0.05), 0 10px 26px rgba(56, 41, 14, 0.06);
   }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14120e;
+    --surface: #1d1913;
+    --surface-2: #262119;
+    --fg: #f6efe0;
+    --muted: #b8aa8e;
+    --line: #3b3223;
+    --accent: #dfb763;
+    --accent-hover: #ecc97d;
+    --accent-soft: rgba(223, 183, 99, 0.16);
+    --gold-grad: linear-gradient(135deg, #f0d28a 0%, #c89d43 55%, #9c7424 100%);
+    --btn-fg: #1b160e;
+    --warn: #ffd17a;
+    --warn-bg: rgba(223, 183, 99, 0.12);
+    --warn-line: rgba(223, 183, 99, 0.36);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 30px rgba(0, 0, 0, 0.28);
+  }
+
   * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
-  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { margin:0; font-size: 26px; }
-  .sub { color:var(--muted); margin: 2px 0 14px; }
-  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--line); color:var(--muted); margin-right:6px; }
-  .banner { background:var(--warnbg); color:var(--warn); padding:8px 12px; border-radius:8px; margin:12px 0 20px; font-size:14px; }
-  section { margin-bottom: 28px; }
-  h2 { font-size: 18px; margin: 0 0 8px; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; }
-  input, select, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
-  input.grow { flex:1; min-width: 220px; }
-  input.num { width: 110px; }
-  button { background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:10px; }
-  .loc { font-weight:600; }
-  .meta { color:var(--muted); font-size:13px; margin-top:6px; }
-  .excluded { color:var(--warn); border-color:var(--warn); }
-  details { margin-top:6px; font-size:14px; color:var(--muted); }
-  .msg { color:var(--muted); margin-top:10px; }
-  .score { float:right; color:var(--muted); font-size:13px; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font: 15px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--gold-grad);
+    color: var(--btn-fg);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(166, 124, 46, 0.28);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sub {
+    margin: 1px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+
+  .badge.excluded {
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-color: var(--warn-line);
+  }
+
+  .theme-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 22px 20px 72px;
+  }
+
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-line);
+    padding: 11px 14px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    margin-bottom: 20px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    margin-bottom: 18px;
+  }
+
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tab[aria-selected="true"] {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(166, 124, 46, 0.16);
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel[hidden] { display: none; }
+
+  .row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 140px;
+    min-width: 120px;
+  }
+
+  .field.grow { flex: 1 1 320px; }
+  .field.compact { flex: 0 0 120px; min-width: 105px; }
+  .field.select-wrap { flex: 1 1 260px; }
+
+  label.lbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  input, select {
+    width: 100%;
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--fg);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .btn {
+    align-self: flex-end;
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--gold-grad);
+    color: var(--btn-fg);
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(166, 124, 46, 0.25);
+    transition: filter 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+
+  .toolbar {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check input { width: auto; margin: 0; accent-color: var(--accent); }
+
+  .results-meta { font-weight: 600; color: var(--accent); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-top: 12px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease;
+  }
+
+  .card:hover { border-color: var(--accent); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .loc {
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .score {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .art-title {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .norm-text {
+    margin: 12px 0 0;
+    white-space: pre-line;
+    color: var(--fg);
+  }
+
+  details {
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--fg);
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    content: "▸ ";
+    color: var(--accent);
+  }
+
+  details[open] summary::before { content: "▾ "; }
+
+  .note-item { margin-top: 6px; }
+
+  .card-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .copy-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--accent);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); }
+
+  .msg {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .msg.error {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-line);
+  }
+
+  .corpus-grid {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .corpus-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .corpus-title { font-weight: 700; font-size: 14px; color: var(--fg); }
+  .corpus-meta { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+  .skeleton {
+    height: 120px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 50%, var(--surface-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+    margin-top: 12px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">CY</div>
+      <div>
+        <h1>CyberYurist <span class="badges"><span class="badge">прототип</span><span class="badge">локально</span></span></h1>
+        <p class="sub">Поиск положений законодательства РК по кибербезопасности в локальном корпусе</p>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему">Тёмная тема</button>
+  </div>
+</header>
+
 <main>
-  <h1>CyberYurist <span class="badge">прототип</span><span class="badge">локально</span></h1>
-  <p class="sub">Поиск положений законодательства РК по кибербезопасности в локальном корпусе</p>
-  <div class="banner">Прототип: ключевой поиск (BM25) и точный поиск по ссылке. Генерации ответов моделью пока нет. Не является юридической консультацией.</div>
+  <div class="banner" role="note">
+    <span>Прототип: ключевой поиск (BM25) и точный поиск по ссылке. Генерации ответов моделью пока нет. Не является юридической консультацией.</span>
+  </div>
 
-  <section>
-    <h2>1. Поиск по тексту</h2>
-    <div class="row">
-      <input id="q" class="grow" placeholder="Например: согласие субъекта на сбор персональных данных">
-      <button id="searchBtn">Найти</button>
+  <nav class="tabs" role="tablist" aria-label="Режимы работы">
+    <button class="tab" id="tabSearch" role="tab" aria-selected="true" aria-controls="panelSearch" type="button">Поиск по тексту</button>
+    <button class="tab" id="tabLookup" role="tab" aria-selected="false" aria-controls="panelLookup" type="button">Точная ссылка</button>
+  </nav>
+
+  <section class="panel" id="panelSearch" role="tabpanel" aria-labelledby="tabSearch">
+    <form class="row" id="searchForm">
+      <div class="field grow">
+        <label class="lbl" for="q">Запрос</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Например: согласие субъекта на сбор персональных данных">
+      </div>
+      <button class="btn" id="searchBtn" type="submit">Найти</button>
+    </form>
+    <div class="toolbar">
+      <label class="check">
+        <input type="checkbox" id="incl">
+        <span>показывать исключённые положения</span>
+      </label>
+      <div class="results-meta" id="searchMeta" aria-live="polite"></div>
     </div>
-    <label class="msg"><input type="checkbox" id="incl"> показывать исключённые положения</label>
-    <div id="searchOut"></div>
+    <div id="searchOut" aria-live="polite"></div>
   </section>
 
-  <section>
-    <h2>2. Точная ссылка</h2>
-    <div class="row">
-      <select id="act"></select>
-      <input id="art" class="num" placeholder="статья">
-      <input id="par" class="num" placeholder="пункт">
-      <input id="sub" class="num" placeholder="подпункт">
-      <button id="lookupBtn">Открыть</button>
-    </div>
-    <div id="lookupOut"></div>
+  <section class="panel" id="panelLookup" role="tabpanel" aria-labelledby="tabLookup" hidden>
+    <form class="row" id="lookupForm">
+      <div class="field select-wrap">
+        <label class="lbl" for="act">Нормативный акт</label>
+        <select id="act"></select>
+      </div>
+      <div class="field compact">
+        <label class="lbl" for="art">Статья</label>
+        <input id="art" inputmode="numeric" placeholder="например, 7">
+      </div>
+      <div class="field compact">
+        <label class="lbl" for="par">Пункт</label>
+        <input id="par" inputmode="numeric" placeholder="например, 12">
+      </div>
+      <div class="field compact">
+        <label class="lbl" for="sub">Подпункт</label>
+        <input id="sub" placeholder="например, 1">
+      </div>
+      <button class="btn" id="lookupBtn" type="submit">Открыть</button>
+    </form>
+    <div id="lookupOut" aria-live="polite"></div>
   </section>
 
-  <section>
-    <h2>Корпус</h2>
-    <div id="corpus" class="msg">загрузка…</div>
+  <section aria-label="Состояние корпуса">
+    <div class="corpus-grid" id="corpus">
+      <div class="corpus-card"><div class="corpus-meta">Загрузка корпуса…</div></div>
+    </div>
   </section>
 </main>
+
 <script>
 const $ = (id) => document.getElementById(id);
+
+function applyTheme(mode) {
+  const dark = mode === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  $("themeBtn").textContent = dark ? "Светлая тема" : "Тёмная тема";
+  try { localStorage.setItem("cy_theme", dark ? "dark" : "light"); } catch {}
+}
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -75,65 +540,200 @@ function el(tag, cls, text) {
   return e;
 }
 
+function setTab(mode) {
+  const isSearch = mode === "search";
+  $("tabSearch").setAttribute("aria-selected", String(isSearch));
+  $("tabLookup").setAttribute("aria-selected", String(!isSearch));
+  $("panelSearch").hidden = !isSearch;
+  $("panelLookup").hidden = isSearch;
+  (isSearch ? $("q") : $("art")).focus();
+}
+
+function formatScore(score) {
+  const n = Number(score);
+  return Number.isFinite(n) ? n.toFixed(3) : String(score);
+}
+
 function card(r, score) {
-  const c = el("div", "card");
-  if (score !== undefined) c.appendChild(el("span", "score", "релевантность " + score));
-  const head = el("div", "loc", r.locator + " — " + r.title + " № " + r.number);
-  if (r.status === "excluded") head.appendChild(el("span", "badge excluded", "исключено"));
-  c.appendChild(head);
-  if (r.article_title) c.appendChild(el("div", "meta", "Статья " + r.article + ". " + r.article_title));
-  c.appendChild(el("p", "", r.text));
-  if (r.parent_text) {
-    const d = el("details"); d.appendChild(el("summary", "", "Контекст (вводная часть)")); d.appendChild(el("div", "", r.parent_text)); c.appendChild(d);
+  const c = el("article", "card");
+
+  const top = el("div", "card-top");
+  const head = el("div", "loc", `${r.locator} — ${r.title} № ${r.number}`);
+  if (r.status === "excluded") {
+    head.appendChild(el("span", "badge excluded", "исключено"));
   }
-  if (r.article_notes && r.article_notes.length) {
-    const d = el("details"); d.appendChild(el("summary", "", "Примечания к статье (" + r.article_notes.length + ")"));
-    r.article_notes.forEach((n) => d.appendChild(el("div", "", n)));
+  top.appendChild(head);
+
+  if (score !== undefined) {
+    top.appendChild(el("span", "score", `релевантность ${formatScore(score)}`));
+  }
+  c.appendChild(top);
+
+  if (r.article_title) {
+    c.appendChild(el("div", "art-title", `Статья ${r.article}. ${r.article_title}`));
+  }
+
+  c.appendChild(el("p", "norm-text", r.text));
+
+  if (r.parent_text) {
+    const d = el("details");
+    d.appendChild(el("summary", "", "Контекст (вводная часть)"));
+    d.appendChild(el("div", "note-item", r.parent_text));
     c.appendChild(d);
   }
-  c.appendChild(el("div", "meta", "редакция: " + r.revision + " · id: " + r.record_id));
+
+  if (r.article_notes && r.article_notes.length) {
+    const d = el("details");
+    d.appendChild(el("summary", "", `Примечания к статье (${r.article_notes.length})`));
+    r.article_notes.forEach((n) => d.appendChild(el("div", "note-item", n)));
+    c.appendChild(d);
+  }
+
+  const footer = el("div", "card-footer");
+  footer.appendChild(el("span", "", `редакция: ${r.revision} · id: ${r.record_id}`));
+
+  const copyBtn = el("button", "copy-btn", "Копировать ID");
+  copyBtn.type = "button";
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(r.record_id);
+      copyBtn.textContent = "Скопировано";
+      setTimeout(() => { copyBtn.textContent = "Копировать ID"; }, 1400);
+    } catch {
+      copyBtn.textContent = "Ошибка";
+    }
+  });
+  footer.appendChild(copyBtn);
+  c.appendChild(footer);
+
   return c;
+}
+
+function showSkeletons(container, count = 2) {
+  container.replaceChildren();
+  for (let i = 0; i < count; i++) container.appendChild(el("div", "skeleton"));
 }
 
 async function api(path) {
   const res = await fetch(path);
-  if (!res.ok) throw new Error(res.status === 404 ? "Такого положения нет в локальном корпусе" : "Ошибка " + res.status);
+  if (!res.ok) {
+    throw new Error(res.status === 404 ? "Такого положения нет в локальном корпусе" : `Ошибка ${res.status}`);
+  }
   return res.json();
 }
 
-async function doSearch() {
-  const out = $("searchOut"); out.replaceChildren();
-  const q = $("q").value.trim();
-  if (!q) return;
-  try {
-    const hits = await api("/api/search?q=" + encodeURIComponent(q) + "&include_excluded=" + $("incl").checked);
-    if (!hits.length) { out.appendChild(el("div", "msg", "Ничего не найдено. Это не означает, что нормы нет: возможно, акт не загружен в корпус.")); return; }
-    hits.forEach((h) => out.appendChild(card(h.record, h.score)));
-  } catch (e) { out.appendChild(el("div", "msg", e.message)); }
+function deduplicateHits(hits) {
+  const seen = new Map();
+  for (const h of hits) {
+    const key = h.record.record_id;
+    const prev = seen.get(key);
+    if (!prev || h.score > prev.score) seen.set(key, h);
+  }
+  return Array.from(seen.values());
 }
 
-async function doLookup() {
-  const out = $("lookupOut"); out.replaceChildren();
-  const p = new URLSearchParams({ act: $("act").value, article: $("art").value.trim() });
+async function doSearch(e) {
+  if (e) e.preventDefault();
+  const out = $("searchOut");
+  const meta = $("searchMeta");
+  const q = $("q").value.trim();
+  if (!q) {
+    meta.textContent = "";
+    out.replaceChildren();
+    return;
+  }
+
+  $("searchBtn").disabled = true;
+  meta.textContent = "Поиск…";
+  showSkeletons(out);
+
+  try {
+    const rawHits = await api(`/api/search?q=${encodeURIComponent(q)}&include_excluded=${$("incl").checked}`);
+    const hits = deduplicateHits(rawHits);
+    out.replaceChildren();
+    if (!hits.length) {
+      meta.textContent = "0 результатов";
+      out.appendChild(el("div", "msg", "Ничего не найдено. Это не означает, что нормы нет: возможно, акт не загружен в корпус."));
+      return;
+    }
+    meta.textContent = `Найдено: ${hits.length}`;
+    hits.forEach((h) => out.appendChild(card(h.record, h.score)));
+  } catch (err) {
+    meta.textContent = "";
+    out.replaceChildren(el("div", "msg error", err.message));
+  } finally {
+    $("searchBtn").disabled = false;
+  }
+}
+
+async function doLookup(e) {
+  if (e) e.preventDefault();
+  const out = $("lookupOut");
+  const article = $("art").value.trim();
+  if (!article) {
+    out.replaceChildren(el("div", "msg error", "Укажите номер статьи."));
+    return;
+  }
+
+  const p = new URLSearchParams({ act: $("act").value, article });
   if ($("par").value.trim()) p.set("paragraph", $("par").value.trim());
   if ($("sub").value.trim()) p.set("sub", $("sub").value.trim());
+
+  $("lookupBtn").disabled = true;
+  showSkeletons(out, 1);
+
   try {
-    (await api("/api/norm?" + p)).forEach((r) => out.appendChild(card(r)));
-  } catch (e) { out.appendChild(el("div", "msg", e.message)); }
+    const rows = await api(`/api/norm?${p}`);
+    out.replaceChildren();
+    rows.forEach((r) => out.appendChild(card(r)));
+  } catch (err) {
+    out.replaceChildren(el("div", "msg error", err.message));
+  } finally {
+    $("lookupBtn").disabled = false;
+  }
 }
 
 async function init() {
-  const acts = await api("/api/acts");
-  const sel = $("act");
-  acts.forEach((a) => { const o = el("option", "", a.title + " (" + a.number + ")"); o.value = a.act_id; sel.appendChild(o); });
-  $("corpus").textContent = acts.length
-    ? acts.map((a) => a.title + " № " + a.number + ": " + a.records + " записей, редакция " + a.revision).join("; ")
-    : "Корпус пуст: запустите scripts/build_corpus.py";
+  let saved = "light";
+  try { saved = localStorage.getItem("cy_theme") || "light"; } catch {}
+  applyTheme(saved);
+
+  const grid = $("corpus");
+  try {
+    const acts = await api("/api/acts");
+    const sel = $("act");
+    sel.replaceChildren();
+    acts.forEach((a) => {
+      const o = el("option", "", `${a.title} (${a.number})`);
+      o.value = a.act_id;
+      sel.appendChild(o);
+    });
+
+    grid.replaceChildren();
+    if (!acts.length) {
+      grid.appendChild(el("div", "msg", "Корпус пуст: запустите scripts/build_corpus.py"));
+      return;
+    }
+    acts.forEach((a) => {
+      const cc = el("div", "corpus-card");
+      cc.appendChild(el("div", "corpus-title", `${a.title} № ${a.number}`));
+      cc.appendChild(el("div", "corpus-meta", `${a.records} записей · редакция ${a.revision}`));
+      grid.appendChild(cc);
+    });
+  } catch (err) {
+    grid.replaceChildren(el("div", "msg error", `Не удалось загрузить корпус: ${err.message}`));
+  }
 }
 
-$("searchBtn").addEventListener("click", doSearch);
-$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
-$("lookupBtn").addEventListener("click", doLookup);
+$("themeBtn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur === "dark" ? "light" : "dark");
+});
+$("tabSearch").addEventListener("click", () => setTab("search"));
+$("tabLookup").addEventListener("click", () => setTab("lookup"));
+$("searchForm").addEventListener("submit", doSearch);
+$("lookupForm").addEventListener("submit", doLookup);
+$("incl").addEventListener("change", () => { if ($("q").value.trim()) doSearch(); });
 init();
 </script>
 </body>
