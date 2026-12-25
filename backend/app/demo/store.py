@@ -2,8 +2,11 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from psycopg.rows import dict_row
+
 from app.config import settings
 from app.corpus.models import NormRecord
+from app.db import connect
 from app.demo.search import Bm25, tokenize
 
 
@@ -23,6 +26,21 @@ class Store:
                     NormRecord.model_validate(json.loads(line)) for line in fh if line.strip()
                 )
         return cls(records)
+
+    @classmethod
+    def from_db(cls) -> "Store":
+        """Load the active corpus version from PostgreSQL."""
+        with connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                "SELECT n.*, a.title, a.number, a.language FROM norms n "
+                "JOIN acts a USING (act_id) "
+                "JOIN corpus_versions v ON v.id = n.corpus_version AND v.active "
+                "ORDER BY n.id"
+            )
+            rows = cur.fetchall()
+        if not rows:
+            raise RuntimeError("No active corpus version in the database (run manage_db.py load)")
+        return cls([NormRecord.model_validate(row) for row in rows])
 
     def acts(self) -> list[dict[str, str | int]]:
         seen: dict[str, dict[str, str | int]] = {}
@@ -62,4 +80,6 @@ class Store:
 
 @lru_cache(maxsize=1)
 def get_store() -> Store:
+    if settings.corpus_source == "db":
+        return Store.from_db()
     return Store.from_dir(settings.corpus_packages_dir)
